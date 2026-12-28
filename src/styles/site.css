@@ -133,7 +133,7 @@ button[hidden] { display: none; }
 /* Screenshot: dark on the left of the split, light on the right. */
 
 .shot {
-  --split: 37%; /* Same as the value of the slider. Falls between two columns of the log. */
+  --split: 33.3%; /* Same as the value of the slider. */
   position: relative;
   border-radius: 10px;
   outline: 1px solid var(--line);
