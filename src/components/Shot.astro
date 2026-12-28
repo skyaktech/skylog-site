@@ -1,0 +1,82 @@
+---
+// The same window in dark and light mode, on top of each other. Dark is on the left of the handle, light on the right.
+// The slider is an invisible range input, for the keyboard and screen readers. Mouse and touch move it by script,
+// because the slider of iOS Safari doesn't let the page scroll when a swipe starts on its thumb.
+import dark from "../assets/skylog-dark.webp";
+import darkNarrow from "../assets/skylog-dark-narrow.webp";
+import light from "../assets/skylog-light.webp";
+import lightNarrow from "../assets/skylog-light-narrow.webp";
+---
+
+<div class="shot" id="shot">
+  <picture class="dark">
+    <source media="(max-width: 640px)" srcset={darkNarrow.src} width={darkNarrow.width} height={darkNarrow.height} />
+    <img
+      src={dark.src}
+      width={dark.width}
+      height={dark.height}
+      fetchpriority="high"
+      alt="Skylog in dark mode with a log of 5 million lines: the whole log in the upper pane, and below it only the lines of one user, without debug messages. Errors are highlighted in red."
+    />
+  </picture>
+  <picture class="light">
+    <source media="(max-width: 640px)" srcset={lightNarrow.src} width={lightNarrow.width} height={lightNarrow.height} />
+    <img
+      src={light.src}
+      width={light.width}
+      height={light.height}
+      fetchpriority="high"
+      alt="Skylog in light mode, showing the same lines of the same log."
+    />
+  </picture>
+  <input type="range" min="0" max="100" step="any" value="37" aria-label="Compare dark and light mode" hidden />
+  <span class="handle" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="24" height="24"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>
+  </span>
+</div>
+
+<script>
+  const shot = document.getElementById("shot")!;
+  const slider = shot.querySelector("input")!;
+  let offset = 0; // From the pointer to the handle, in percent.
+
+  function split() {
+    shot.style.setProperty("--split", `${slider.value}%`);
+    slider.setAttribute("aria-valuetext", `${Math.round(slider.valueAsNumber)}% dark`);
+  }
+
+  function at(event: MouseEvent) {
+    const { left, width } = shot.getBoundingClientRect();
+    return ((event.clientX - left) / width) * 100;
+  }
+
+  function move(event: MouseEvent) {
+    slider.value = String(at(event) + offset); // The slider keeps it between 0 and 100.
+    split();
+  }
+
+  slider.hidden = false;
+  slider.addEventListener("input", split);
+  split(); // The browser may restore an earlier position on reload.
+
+  // The handle jumps to the mouse, but moves along with a finger from where it is. So it stays there when a swipe scrolls the page.
+  shot.addEventListener("pointerdown", (event) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    offset = event.pointerType === "touch" ? slider.valueAsNumber - at(event) : 0;
+    shot.setPointerCapture(event.pointerId);
+    move(event);
+  });
+  shot.addEventListener("pointermove", (event) => {
+    if (shot.hasPointerCapture(event.pointerId)) move(event);
+  });
+  // A tap brings the handle to the finger.
+  shot.addEventListener("click", (event) => {
+    offset = 0;
+    move(event);
+  });
+  // As with a visible slider, the arrow keys work after a click, and dragging selects no text.
+  shot.addEventListener("mousedown", (event) => {
+    event.preventDefault();
+    slider.focus({ preventScroll: true, focusVisible: false });
+  });
+</script>
