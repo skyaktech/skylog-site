@@ -11,6 +11,8 @@ npm run check    # Checks the types
 npm run deploy   # Builds it, and publishes it by hand
 ```
 
+Cloudflare publishes every push to `main`, with `npm run build` and `npx cf@1 deploy dist`. Every other branch gets a preview, with a link in its pull request.
+
 `npm run deploy` needs `cf`, Cloudflare's CLI: `npm install -g cf`. Its settings are in `cloudflare.config.ts`, and the security headers in `public/_headers`.
 
 ## When a new version of Skylog comes out
