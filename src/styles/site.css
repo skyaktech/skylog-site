@@ -130,17 +130,52 @@ button[hidden] { display: none; }
 
 .needs { margin: 1.25rem 0 0; color: var(--quiet); }
 
-/* Screenshot */
+/* Screenshot: dark on the left of the split, light on the right. */
 
-.shot { display: block; }
-.shot img {
-  display: block;
-  width: 100%;
-  height: auto;
+.shot {
+  --split: 33.3%; /* Same as the value of the slider. */
+  position: relative;
   border-radius: 10px;
   outline: 1px solid var(--line);
   box-shadow: 0 32px 64px -16px rgb(0 0 31 / 0.7);
+  cursor: ew-resize;
+  touch-action: pan-y pinch-zoom; /* Vertical swipes scroll the page. */
+  -webkit-tap-highlight-color: transparent;
 }
+.shot picture { display: block; }
+.shot img { display: block; width: 100%; height: auto; border-radius: 10px; }
+.shot .dark { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+.shot .light { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--split)); }
+
+.shot > * { pointer-events: none; } /* The mouse and touches go to .shot itself. */
+.shot input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; }
+
+/* Without JavaScript the split stays where it is. */
+.shot:has(input[hidden]) { cursor: auto; }
+.shot input[hidden], .shot input[hidden] + .handle { display: none; }
+
+.handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--split);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--amber);
+  color: var(--plate-bottom);
+}
+.handle svg {
+  flex: none;
+  box-sizing: content-box;
+  padding: 8px;
+  border-radius: 50%;
+  background: var(--amber);
+}
+/* A navy ring and an amber one, to stand out from both the light and the dark side. */
+.shot input:focus-visible + .handle svg { outline: 3px solid var(--amber); outline-offset: 3px; box-shadow: 0 0 0 3px var(--plate-bottom); }
 
 /* Sections */
 
