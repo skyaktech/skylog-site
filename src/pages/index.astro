@@ -2,6 +2,7 @@
 import Page from "../layouts/Page.astro";
 import Race from "../components/Race.astro";
 import { tools } from "../measured";
+import icon from "../assets/icon.webp";
 import dark from "../assets/skylog-dark.webp";
 import darkNarrow from "../assets/skylog-dark-narrow.webp";
 import light from "../assets/skylog-light.webp";
@@ -60,7 +61,10 @@ const schema = {
 
   <main>
     <section class="hero">
-      <h1>Blazing fast log&nbsp;viewer for huge&nbsp;files</h1>
+      <div class="headline">
+        <h1>Blazing fast log&nbsp;viewer for huge&nbsp;files</h1>
+        <img src={icon.src} width="160" height="160" alt="Skylog app icon" />
+      </div>
       <p class="lead">Skylog reads an 8 GB log in 0.1 seconds and filters its 64 million lines in half a second.</p>
 
       <div class="get">

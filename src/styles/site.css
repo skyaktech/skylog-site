@@ -67,10 +67,13 @@ code { font: 0.92em ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
 
 .hero { padding: 3rem 0 3rem; }
 
+.headline { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+.headline img { flex: none; width: clamp(96px, 12.5vw, 160px); height: auto; }
+
 h1 {
   margin: 0;
   max-width: 24ch;
-  font-size: clamp(2rem, 6.4vw, 4.5rem);
+  font-size: clamp(2rem, 5.6vw, 4.25rem);
   font-weight: 750;
   line-height: 1.12;
   letter-spacing: -0.035em;
@@ -212,8 +215,11 @@ footer {
 footer p { margin: 0 0 0.25rem; }
 
 @media (max-width: 640px) {
-  .top nav { gap: 1.25rem; }
+  .top nav { flex-wrap: wrap; gap: 0 1.25rem; }
   .hero { padding: 2rem 0 2.25rem; }
+  .headline { gap: 0.75rem; }
+  .headline img { width: 64px; }
+  h1 { font-size: 1.85rem; } /* Leaves room for the icon on screens from 360 px. */
   .lead { font-size: 1.1875rem; }
   .command { width: 100%; justify-content: space-between; gap: 0.5rem; padding-left: 0.75rem; }
   .command code { font-size: 0.75rem; }

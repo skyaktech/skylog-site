@@ -20,6 +20,7 @@ Cloudflare publishes every push to `main`, with `npm run build` and `npx cf@1 de
 - **Speed and memory:** `src/measured.ts` has the numbers for the chart and the table. The text at the top, the note below the table, the questions and `public/og.png` repeat some of them.
 - **Requirements:** the text at the top, the questions and the JSON-LD in `src/pages/index.astro`.
 - **Screenshots:** `src/assets/`, copied from `docs/` of Skylog as lossless WebP. The `-narrow` ones are the left 780 by 960 pixels, for phones.
+- **App icon:** `src/assets/icon.webp`, made with the `ictool` command in Skylog's `CONTRIBUTING.md`, 240 by 240 at scale 2. The flat one is `public/favicon.svg`.
 
 The download link always goes to the newest release.
 
