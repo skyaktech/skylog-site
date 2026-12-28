@@ -1,0 +1,79 @@
+---
+// The dot and bar of each row are the log lines of the app icon. A bar is as long as the tool needs,
+// and in the browser it grows in real time.
+import { tools } from "../measured";
+
+const longest = Math.max(...tools.map((tool) => tool.read));
+---
+
+<div class="race" id="race" data-longest={longest}>
+  <ul>
+    {
+      tools.map((tool) => (
+        <li data-seconds={tool.read}>
+          <span class="name">{tool.name}</span>
+          <span class="line" aria-hidden="true">
+            <svg width="20" height="20"><circle cx="10" cy="10" r="10" /></svg>
+            <svg width="100%" height="20"><rect width={`${(tool.read / longest) * 100}%`} height="20" rx="10" /></svg>
+          </span>
+          <span class="time">{tool.readText}</span>
+        </li>
+      ))
+    }
+  </ul>
+  <button type="button" hidden>Run it again</button>
+</div>
+
+<script>
+  const race = document.getElementById("race")!;
+  const button = race.querySelector("button")!;
+  const longest = Number(race.dataset.longest);
+  const rows = [...race.querySelectorAll<HTMLElement>("li")].map((row) => {
+    const time = row.querySelector(".time")!;
+    return { seconds: Number(row.dataset.seconds), bar: row.querySelector("rect")!, time, result: time.textContent! };
+  });
+  let frame = 0;
+
+  function show(elapsed: number) {
+    for (const { seconds, bar, time, result } of rows) {
+      const done = elapsed >= seconds;
+      bar.setAttribute("width", `${(Math.min(elapsed, seconds) / longest) * 100}%`);
+      time.textContent = done ? result : `${elapsed.toFixed(1)} s`;
+    }
+  }
+
+  function stop() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    show(longest);
+    button.textContent = "Run it again";
+  }
+
+  function start() {
+    const from = performance.now();
+    button.textContent = "Stop";
+    const step = (now: number) => {
+      const elapsed = Math.max(0, now - from) / 1000;
+      if (elapsed >= longest) return stop();
+      show(elapsed);
+      frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+  }
+
+  button.hidden = false;
+  button.addEventListener("click", () => (frame ? stop() : start()));
+
+  // Runs by itself once, when it comes on screen.
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const watcher = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        watcher.disconnect();
+        if (!frame) start();
+      },
+      { threshold: 0.8 },
+    );
+    watcher.observe(race);
+  }
+</script>

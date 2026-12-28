@@ -1,0 +1,217 @@
+---
+import Page from "../layouts/Page.astro";
+import Race from "../components/Race.astro";
+import { tools } from "../measured";
+import dark from "../assets/skylog-dark.webp";
+import darkNarrow from "../assets/skylog-dark-narrow.webp";
+import light from "../assets/skylog-light.webp";
+import lightNarrow from "../assets/skylog-light-narrow.webp";
+
+const repo = "https://github.com/skyaktech/skylog";
+const releases = `${repo}/releases`;
+const site = Astro.site!.href;
+const description =
+  "Skylog reads an 8 GB log in 0.1 seconds. Filter, search, highlight and follow log files of any size. Free and open source, for Mac.";
+
+const organization = { "@type": "Organization", "@id": "https://skyak.tech/#organization", name: "Skyak Tech", url: "https://skyak.tech/" };
+const schema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", "@id": `${site}#website`, name: "Skylog", url: site, publisher: { "@id": organization["@id"] } },
+    organization,
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${site}#app`,
+      name: "Skylog",
+      description: "A blazing fast log viewer for huge log files.",
+      disambiguatingDescription: "A viewer for log files of software, not a flight logbook.",
+      url: site,
+      image: `${site}icon-512.png`,
+      screenshot: new URL(dark.src, site).href,
+      applicationCategory: "DeveloperApplication",
+      operatingSystem: "macOS 14 or newer",
+      processorRequirements: "Apple silicon",
+      downloadUrl: `${releases}/latest`,
+      license: `${repo}/blob/main/LICENSE`,
+      isAccessibleForFree: true,
+      sameAs: repo,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      publisher: { "@id": organization["@id"] },
+    },
+  ],
+};
+---
+
+<Page title="Skylog: blazing fast log viewer for huge files" description={description} path="/">
+  <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(schema)} />
+
+  <header class="top">
+    <a class="brand" href="/">
+      <svg viewBox="190 150 644 456" aria-hidden="true"><path fill="currentColor" d="M250 160C204 198 184 264 206 322C234 394 336 434 430 436L512 596L594 436C688 434 790 394 818 322C840 264 820 198 774 160C780 216 778 264 752 292C716 332 634 358 538 360L512 500L486 360C390 358 308 332 272 292C246 264 244 216 250 160Z"></path></svg>
+      Skylog
+    </a>
+    <nav aria-label="Main">
+      <a href="#speed">Speed</a>
+      <a href="#compare">Compare</a>
+      <a href="#questions">Questions</a>
+      <a href={repo}>GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Blazing fast log&nbsp;viewer for huge&nbsp;files</h1>
+      <p class="lead">Skylog reads an 8 GB log in 0.1 seconds and filters its 64 million lines in half a second.</p>
+
+      <div class="get">
+        <div class="command">
+          <code id="brew">brew install skyaktech/tap/skylog</code>
+          <button type="button" id="copy" hidden>Copy</button>
+        </div>
+        <a class="button" href={`${releases}/latest`}>Download for Mac</a>
+      </div>
+      <p class="needs">
+        Free and open source. Needs a Mac with Apple silicon and macOS 14 or newer.<br />
+        Linux and Windows are in the works. <a href={releases}>Watch the releases</a> to hear when they are out.
+      </p>
+    </section>
+
+    <picture class="shot">
+      <source media="(max-width: 640px) and (prefers-color-scheme: light)" srcset={lightNarrow.src} width={lightNarrow.width} height={lightNarrow.height} />
+      <source media="(max-width: 640px)" srcset={darkNarrow.src} width={darkNarrow.width} height={darkNarrow.height} />
+      <source media="(prefers-color-scheme: light)" srcset={light.src} />
+      <img
+        src={dark.src}
+        width={dark.width}
+        height={dark.height}
+        fetchpriority="high"
+        alt="Skylog with a log of 5 million lines: the whole log in the upper pane, and below it only the lines of one user, without debug messages. Errors are highlighted in red."
+      />
+    </picture>
+
+    <section id="speed">
+      <h2>The same 8 GB log, in real time</h2>
+      <p>How long each tool needs until it has read all 64 million lines.</p>
+      <Race />
+    </section>
+
+    <section>
+      <h2>What it does</h2>
+      <dl class="features">
+        <div>
+          <dt>Filters with chips</dt>
+          <dd>Include or exclude lines by text or regular expression. Switch each chip on and off, and see how many lines it matches.</dd>
+        </div>
+        <div>
+          <dt>Keeps the context</dt>
+          <dd>The whole log stays above, the lines that pass are below. Click a line in one pane to see it in the other.</dd>
+        </div>
+        <div>
+          <dt>Follows live logs</dt>
+          <dd>New lines appear as they are written, like <code>tail -f</code>, also after a log is rotated.</dd>
+        </div>
+        <div>
+          <dt>Highlights what matters</dt>
+          <dd>Color errors, a user ID or any other pattern in every log you open.</dd>
+        </div>
+        <div>
+          <dt>Marks lines</dt>
+          <dd>Mark a line and jump back to it. The scrollbar shows where in the log your marks and matches are.</dd>
+        </div>
+        <div>
+          <dt>Remembers your work</dt>
+          <dd>Tabs come back at the next start, with their filters and marks.</dd>
+        </div>
+      </dl>
+      <p>Skylog only reads. It never changes a file that you open with it.</p>
+    </section>
+
+    <section id="compare">
+      <h2>Compared with klogg, VS Code and less</h2>
+      <div class="scroll" tabindex="0" role="region" aria-label="Comparison of log viewers">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">With the 8 GB log</th>
+              <th scope="col">Read all of it</th>
+              <th scope="col">Filter it</th>
+              <th scope="col">Memory</th>
+              <th scope="col">Runs on</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              tools.map((tool) => (
+                <tr>
+                  <th scope="row">{tool.name}</th>
+                  <td>{tool.readText}</td>
+                  <td>{tool.filter}</td>
+                  <td>{tool.memory}</td>
+                  <td>{tool.runsOn}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p>
+        If you need Linux or Windows today, or your logs are in UTF-16, use <a href="https://github.com/variar/klogg">klogg</a>. It is fast, free and open source too.
+        On a server over SSH, <code>less</code> is already there and needs almost no memory.
+      </p>
+      <p class="note">
+        Medians, measured on 28 December 2026 with an M4 Max and macOS 27.0.1. The log was generated and in the file cache, so the speed of the disk doesn’t count.
+        The filter is a word that 24 million lines have. Skylog’s times are from its <a href={`${repo}#how-fast-it-is`}>open-source benchmarks</a>, which run without a window, and klogg’s from its own log.
+        VS Code declines a file this big at first, so its time starts at “Open Anyway”. less shows the first screen at once, and its times are for going to the last line, with line numbers or with the filter.
+        Versions: Skylog 0.1.0, klogg 24.11 (preview build for Apple silicon), VS Code 1.151.1, less 668.
+      </p>
+    </section>
+
+    <section id="questions">
+      <h2>Questions</h2>
+      <div class="faq">
+        <h3>How do I open a huge log file on a Mac?</h3>
+        <p>Drop it on Skylog’s icon in the Dock, or run <code>skylog server.log</code> in a terminal. The first lines are there at once, and you can scroll, search and filter while the rest is still being read.</p>
+
+        <h3>Is there a limit to the file size?</h3>
+        <p>No. Skylog doesn’t load the file into memory. With an 8 GB log open, it uses about 110 MB.</p>
+
+        <h3>Is Skylog an alternative to klogg and glogg?</h3>
+        <p>Yes. It shows the whole log and the matching lines in two panes, as they do. On top of that, it has several filters at once, as chips that you can switch on and off. It is new code, written in Rust.</p>
+
+        <h3>Does it run on Linux or Windows?</h3>
+        <p>Not yet. Both are in the works. For now, Skylog needs a Mac with Apple silicon (M1 or newer) and macOS 14 or newer.</p>
+
+        <h3>How do I install it?</h3>
+        <p>With <a href="https://brew.sh">Homebrew</a>, run <code>brew install skyaktech/tap/skylog</code>. That installs the app and the <code>skylog</code> command. Without Homebrew, download the zip from <a href={`${releases}/latest`}>GitHub</a>, open it, and move Skylog to Applications.</p>
+
+        <h3>Is it free?</h3>
+        <p>Yes. It is open source under the <a href={`${repo}/blob/main/LICENSE`}>MIT license</a>, with no paid version and no account.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Skylog is made by <a href="https://skyak.tech/">Skyak Tech</a>, who also make <a href="https://skyed.skyak.tech/">Skyed</a>, a small text editor for the Mac.</p>
+    <p><a href={repo}>Source code</a> and <a href={`${repo}/issues`}>bug reports</a> are on GitHub.</p>
+    <p>This website counts visits with Cloudflare Web Analytics, without cookies.</p>
+  </footer>
+</Page>
+
+<script>
+  const button = document.getElementById("copy") as HTMLButtonElement;
+  const command = document.getElementById("brew")!;
+
+  if (navigator.clipboard) {
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(command.textContent!);
+        button.textContent = "Copied";
+      } catch {
+        getSelection()!.selectAllChildren(command);
+        button.textContent = "Press ⌘C";
+      }
+      setTimeout(() => (button.textContent = "Copy"), 2000);
+    });
+  }
+</script>
