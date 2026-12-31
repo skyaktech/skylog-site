@@ -10,7 +10,7 @@ const repo = "https://github.com/skyaktech/skylog";
 const releases = `${repo}/releases`;
 const site = Astro.site!.href;
 const description =
-  "Skylog reads an 8 GB log in 0.1 seconds. Filter, search, highlight and follow log files of any size. Free and open source, for Mac.";
+  "Skylog reads an 8 GB log in 0.1 seconds. Filter, search, highlight and follow log files of any size. Free and open source, for Mac and Linux.";
 
 const organization = { "@type": "Organization", "@id": "https://skyak.tech/#organization", name: "Skyak Tech", url: "https://skyak.tech/" };
 const schema = {
@@ -28,8 +28,8 @@ const schema = {
       image: `${site}icon-512.png`,
       screenshot: new URL(dark.src, site).href,
       applicationCategory: "DeveloperApplication",
-      operatingSystem: "macOS 14 or newer",
-      processorRequirements: "Apple silicon",
+      operatingSystem: "macOS 14 or newer, Linux",
+      processorRequirements: "Apple silicon on a Mac, x86_64 or aarch64 on Linux",
       downloadUrl: `${releases}/latest`,
       license: `${repo}/blob/main/LICENSE`,
       isAccessibleForFree: true,
@@ -71,10 +71,12 @@ const schema = {
           <button type="button" id="copy" hidden>Copy</button>
         </div>
         <a class="button" href={`${releases}/latest`}>Download for Mac</a>
+        <a class="button" href={`${releases}/latest`}>Download for Linux</a>
       </div>
       <p class="needs">
-        Free and open source. Needs a Mac with Apple silicon and macOS 14 or newer.<br />
-        Linux and Windows are in the works. <a href={releases}>Watch the releases</a> to hear when they are out.
+        Free and open source. The <code>brew</code> command is for the Mac. <a href="#install-linux">How to install it on Linux</a><br />
+        Mac: Apple silicon and macOS 14 or newer.<br />
+        Linux: x86_64 or aarch64, glibc 2.39 or newer, as in Ubuntu 24.04, and Vulkan.
       </p>
     </section>
 
@@ -82,7 +84,7 @@ const schema = {
 
     <section id="speed">
       <h2>The same 8 GB log, in real time</h2>
-      <p>How long each tool needs until it has read all 64 million lines.</p>
+      <p>How long each tool needs until it has read all 64 million lines, on a Mac with an M4 Max.</p>
       <Race />
     </section>
 
@@ -146,7 +148,7 @@ const schema = {
         </table>
       </div>
       <p>
-        If you need Linux or Windows today, or your logs are in UTF-16, use <a href="https://github.com/variar/klogg">klogg</a>. It is fast, free and open source too.
+        If you need Windows today, or your logs are in UTF-16, use <a href="https://github.com/variar/klogg">klogg</a>. It is fast, free and open source too.
         On a server over SSH, <code>less</code> is already there and needs almost no memory.
       </p>
       <p class="note">
@@ -154,6 +156,9 @@ const schema = {
         The filter is a word that 24 million lines have. Skylog’s times are from its <a href={`${repo}#how-fast-it-is`}>open-source benchmarks</a>, which run without a window, and klogg’s from its own log.
         VS Code declines a file this big at first, so its time starts at “Open Anyway”. less shows the first screen at once, and its times are for going to the last line, with line numbers or with the filter.
         Versions: Skylog 0.1.0, klogg 24.11 (preview build for Apple silicon), VS Code 1.151.1, less 668.
+      </p>
+      <p class="note">
+        On Linux, only Skylog was measured, on 30 December 2026 with an Intel Core Ultra 7 265 and Arch Linux, in a container. It read the same log in 0.24 seconds and filtered it in 0.68 seconds.
       </p>
     </section>
 
@@ -163,17 +168,28 @@ const schema = {
         <h3>How do I open a huge log file on a Mac?</h3>
         <p>Drop it on Skylog’s icon in the Dock, or run <code>skylog server.log</code> in a terminal. The first lines are there at once, and you can scroll, search and filter while the rest is still being read.</p>
 
+        <h3>How do I open a huge log file on Linux?</h3>
+        <p>Run <code>skylog server.log</code> in a terminal, drop the file on Skylog’s window, or choose Skylog under “Open With” in the file manager. The command and “Open With” come with the <a href="#install-linux"><code>.tar.gz</code></a>.</p>
+
         <h3>Is there a limit to the file size?</h3>
-        <p>No. Skylog doesn’t load the file into memory. With an 8 GB log open, it uses about 110 MB.</p>
+        <p>No. Skylog doesn’t load the file into memory. With an 8 GB log open, it uses about 110 MB on a Mac.</p>
 
         <h3>Is Skylog an alternative to klogg and glogg?</h3>
         <p>Yes. It shows the whole log and the matching lines in two panes, as they do. On top of that, it has several filters at once, as chips that you can switch on and off. It is new code, written in Rust.</p>
 
         <h3>Does it run on Linux or Windows?</h3>
-        <p>Not yet. Both are in the works. For now, Skylog needs a Mac with Apple silicon (M1 or newer) and macOS 14 or newer.</p>
+        <p>On Linux, yes, since version 0.2.0, with Wayland and X11. It needs an x86_64 or aarch64 processor, glibc 2.39 or newer, as in Ubuntu 24.04, and a Vulkan driver for your graphics. Windows is in the works. <a href={releases}>Watch the releases</a> to hear when it is out.</p>
 
-        <h3>How do I install it?</h3>
+        <h3>How do I install it on a Mac?</h3>
+        <p>You need a Mac with Apple silicon (M1 or newer) and macOS 14 or newer.</p>
         <p>With <a href="https://brew.sh">Homebrew</a>, run <code>brew install skyaktech/tap/skylog</code>. That installs the app and the <code>skylog</code> command. Without Homebrew, download the zip from <a href={`${releases}/latest`}>GitHub</a>, open it, and move Skylog to Applications.</p>
+
+        <h3 id="install-linux">How do I install it on Linux?</h3>
+        <p>Download the <code>.tar.gz</code> for your processor from <a href={`${releases}/latest`}>GitHub</a>. In the folder with the download, run:</p>
+        <pre tabindex="0"><code>mkdir -p ~/.local
+tar -xzf Skylog-*.tar.gz -C ~/.local --strip-components=1</code></pre>
+        <p>That puts Skylog among your apps and gives you the <code>skylog</code> command, after your next login. If the command is not found then, add <code>~/.local/bin</code> to your <code>PATH</code>.</p>
+        <p>Or download the AppImage, one file that runs from any folder. Make it executable with <code>chmod +x</code>, and start it.</p>
 
         <h3>Is it free?</h3>
         <p>Yes. It is open source under the <a href={`${repo}/blob/main/LICENSE`}>MIT license</a>, with no paid version and no account.</p>
