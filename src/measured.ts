@@ -14,7 +14,7 @@ export interface Tool {
 }
 
 export const tools: Tool[] = [
-  { name: "Skylog", read: 0.1, readText: "0.1 s", filter: "0.47 s", memory: "110 MB", runsOn: "macOS" },
+  { name: "Skylog", read: 0.1, readText: "0.1 s", filter: "0.47 s", memory: "110 MB", runsOn: "macOS, Linux" },
   { name: "klogg", read: 1.35, readText: "1.3 s", filter: "0.70 s", memory: "448 MB", runsOn: "macOS, Linux, Windows" },
   { name: "VS Code", read: 15.7, readText: "15.7 s", filter: "No line filter", memory: "9.4 GB", runsOn: "macOS, Linux, Windows" },
   { name: "less", read: 21.7, readText: "21.7 s", filter: "21.1 s", memory: "2 MB", runsOn: "Almost everything" },
